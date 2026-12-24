@@ -638,11 +638,11 @@ $('#download').onclick=async function(){
  if(!text){$('#explain').textContent='先写一句祝福吧。';draft.focus();return}
  this.disabled=true;this.textContent='正在打包…';
  try{
-  const [page,script,license,night,globe,font]=await Promise.all([
+  const [page,script,license,night,globe,font,paper]=await Promise.all([
    ...['index.html','main.js','OFL.txt'].map(async s=>(await asset(s)).text()),
-   ...['night.png','globe.png','title.ttf'].map(dataURL)
+   ...['night.png','globe.png','title.ttf','parchment.webp'].map(dataURL)
   ]);
-  const html=page.replaceAll('night.png',night).replaceAll('globe.png',globe).replace('title.ttf',font)
+  const html=page.replaceAll('night.png',night).replaceAll('globe.png',globe).replace('title.ttf',font).replaceAll('parchment.webp',paper)
    .replace('application/json">null',()=> 'application/json">'+JSON.stringify(text).replaceAll('<','\\u003c'))
    .replace('<script src="main.js"></script>',()=>'<script>'+script.replaceAll('</script>','<\\/script>')+'</script>\n<!--'+license.replaceAll('--','—')+'-->');
   const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
