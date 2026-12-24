@@ -43,6 +43,19 @@ header>*{pointer-events:auto}
 #heartPanel .buttons{display:flex;gap:10px}
 #heartPanel .glass{height:40px;flex:1}
 #heartPanel #tapBeat{color:var(--cream);border-color:#f0cb8080}
+#sense{width:100%;height:44px;margin-bottom:16px;letter-spacing:.06em;font-size:15px}
+#heartPanel{max-height:calc(100dvh - 96px);overflow:auto}
+#pulseDialog p{line-height:1.65}
+#pulseDialog .content{padding-bottom:22px}
+.pulseWindow{margin:18px auto 14px;position:relative;width:80px;height:80px;border-radius:50%;overflow:hidden;display:grid;place-items:center;border:1px solid #f6d395b8;background:#321f2b;box-shadow:0 0 22px #ffb36a22}
+.pulseWindow svg{height:34px;width:34px;color:#fdbca9;fill:#c36056}
+#pulseVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#pulseProgress{display:block;width:100%;height:8px;accent-color:var(--gold)}
+#pulseInfo{text-align:center;font-size:15px;color:var(--cream);margin:12px 0}
+.pulseActions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.pulseActions .primary{width:100%;height:46px;font-size:16px}
+.pulseActions .glass{flex:1}
+#useManual{width:100%;color:var(--cream);font-size:14px;min-height:38px}
 #heartPanel #tapBeat:active{background:#c5945a55}
 @media(max-width:1180px) and (min-height:501px){#world .intro{margin-top:max(84px,10vh)}}
 @media(max-width:850px){#heartPanel{top:calc(max(18px,env(safe-area-inset-top)) + 49px)}#heart{font-size:13px;padding:0 10px}}
@@ -136,16 +149,17 @@ h1{font-size:min(10vw,8vh)}
 <canvas id="fireworks" aria-hidden="true"></canvas>
 <header>
 <div class="tools">
-<button id="heart" class="glass" title="模拟心跳" aria-expanded="false" aria-pressed="false" aria-controls="heartPanel"><svg><use href="#love"/></svg><span>模拟心跳</span></button>
+<button id="heart" class="glass" title="心跳联动" aria-expanded="false" aria-pressed="false" aria-controls="heartPanel"><svg><use href="#love"/></svg><span>心跳联动</span></button>
 <button id="cam" class="glass" aria-pressed="false" aria-label="隔空手势"><svg><use href="#wave"/></svg><span>隔空手势</span></button><button class="glass" id="help" aria-label="操作指南">?</button></div>
 </header>
 <section id="heartPanel" aria-labelledby="heartTitle" hidden>
 <button class="close" aria-label="收起心跳设置" title="收起"><svg><use href="#x"/></svg></button>
-<h2 id="heartTitle">模拟心跳</h2>
-<label for="tempo">每分钟心跳次数 <output id="tempoValue" for="tempo">72 BPM</output></label>
+<h2 id="heartTitle">心跳联动</h2>
+<button class="primary" id="sense">指尖感应</button>
+<label for="tempo">模拟节奏 <output id="tempoValue" for="tempo">72 BPM</output></label>
 <input id="tempo" type="range" min="40" max="160" value="72" step="1">
-<p class="note" id="beatHint" role="status">拖动滑块，或跟着自己的脉搏轻点四下。仅模拟节奏，不测量心率。</p>
-<div class="buttons"><button class="glass" id="tapBeat">轻点打拍</button><button id="endHeart" class="glass">停止模拟</button></div>
+<p class="note" id="beatHint" role="status">拖动滑块或轻点四下，也能模拟心跳。</p>
+<div class="buttons"><button class="glass" id="tapBeat">轻点打拍</button><button id="endHeart" class="glass">开始模拟</button></div>
 </section>
 <div class="intro">
 <h1><svg><use href="#orn"/></svg>Merry Christmas<svg><use href="#orn"/></svg></h1>
@@ -166,9 +180,27 @@ h1{font-size:min(10vw,8vh)}
 <div class="tip"><svg><use href="#ice"/></svg>轻点玻璃，雪花会从指尖散开。按住左右拖动，松手后球会轻轻回摆。</div>
 <div class="tip"><svg><use href="#reset"/></svg>用鼠标滚轮缩放，双击水晶球即可复位。</div>
 <div class="tip"><svg><use href="#wave"/></svg>开启「隔空手势」，向左或向右挥手，烟花就会在同侧升起。不用摄像头时，快速横划水晶球也能放烟花。</div>
-<div class="tip"><svg><use href="#love"/></svg>点「模拟心跳」，让树顶的星星和窗灯跟着节奏亮起。收起设置后动画会继续，点爱心可重新调节或停止。</div>
+<div class="tip"><svg><use href="#love"/></svg>点「心跳联动」里的「指尖感应」，用手机后置镜头估算节奏。也可以模拟心跳。再次点爱心可停止联动。</div>
 <div class="tip"><svg><use href="#mail"/></svg>点打字机的按键，读一封圣诞来信。</div>
 <button class="primary closeGuide">知道了</button>
+</div></dialog>
+<dialog id="pulseDialog" aria-labelledby="pulseTitle"><div class="content">
+<button class="close" aria-label="关闭并停止感应"><svg><use href="#x"/></svg></button>
+<h2 id="pulseTitle">把心跳送给星星</h2>
+<p>在明亮处，把指腹轻放在后置镜头上，让小圆窗变成均匀的红色。保持手指和手机不动约 12 秒。</p>
+<div class="pulseWindow">
+<svg aria-hidden="true"><use href="#love"/></svg>
+<video id="pulseVideo" muted autoplay playsinline aria-hidden="true" hidden></video>
+</div>
+<progress id="pulseProgress" max="12" value="0" aria-label="稳定采样进度"></progress>
+<p id="pulseInfo" role="status">采样后将关闭镜头，按估算的平均节奏点亮水晶球。</p>
+<p class="note">开始后会关闭隔空手势。仅在本机分析，不保存或上传画面和结果。光线和移动会影响估算，仅供互动娱乐。</p>
+<div class="pulseActions">
+<button class="primary" id="pulseStart">开启后置摄像头</button>
+<button class="glass" id="torch" hidden>打开补光</button>
+<button class="glass" id="pulseCancel" hidden>取消感应</button>
+<button id="useManual">改用模拟心跳</button>
+</div>
 </div></dialog>
 <dialog id="privacy" aria-labelledby="privacyTitle"><div class="content">
 <button class="close" aria-label="取消"><svg><use href="#x"/></svg></button>

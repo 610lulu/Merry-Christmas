@@ -126,44 +126,51 @@ function shake(direction=1){
  for(const p of crystals){p.vx+=direction*(50+180*rnd());p.vy-=rnd()*240}
  burst(0,200,170)
 }
-// A local tempo only. No sensor access or persistence.
+// Heartbeat playback is local. Camera estimates and manual tempo are labelled separately.
 const heart=$('#heart'),panel=$('#heartPanel'),tempo=$('#tempo');
 const beatHint=$('#beatHint'),hintDefault=beatHint.textContent;
-let beatOn=false,bpm=72,beatOrigin=0,taps=[];
+let beatOn=false,bpm=72,beatOrigin=0,taps=[],estimated=false;
 function beatPhase(now){
  return ((now-beatOrigin)*bpm/60000%1+1)%1
 }
-function showRate(value,align=false){
+function showRate(value,align=false,fromCamera=false){
  const now=performance.now(),phase=align?0:beatPhase(now);
  bpm=clamp(Math.round(value),40,160);
  beatOrigin=now-phase*60000/bpm;
- tempo.value=String(bpm);
- $('#tempoValue').value=bpm+' BPM';
- $('#heart span').textContent=beatOn?'模拟 '+bpm:'模拟心跳';
- heart.setAttribute('aria-pressed',String(beatOn));
+ estimated=fromCamera;
+ if(!estimated){
+  tempo.value=String(bpm);
+  $('#tempoValue').value=bpm+' BPM'
+ }
+ $('#heart span').textContent=beatOn?(estimated?'估算 ':'模拟 ')+bpm:'心跳联动';
+ $('#endHeart').textContent=beatOn?'停止联动':'开始模拟';
+ heart.setAttribute('aria-pressed',String(beatOn))
+}
+function clearBeat(){
+ beatOn=false;taps=[];showRate(72,true);$('#heart svg').style.transform=''
 }
 function collapseBeat(){
  panel.hidden=true;heart.setAttribute('aria-expanded','false');
- taps=[];beatHint.textContent=hintDefault;
+ taps=[];beatHint.textContent=hintDefault
 }
 heart.onclick=()=>{
  if(!panel.hidden){collapseBeat();return}
- if(!beatOn){beatOn=true;showRate(bpm,true)}
- panel.hidden=false;heart.setAttribute('aria-expanded','true');
+ panel.hidden=false;heart.setAttribute('aria-expanded','true')
 };
 $('#heartPanel .close').onclick=()=>{collapseBeat();heart.focus()};
 $('#endHeart').onclick=()=>{
- beatOn=false;showRate(bpm);collapseBeat();
- $('#heart svg').style.transform='';heart.focus()
+ if(beatOn)clearBeat();
+ else{beatOn=true;showRate(Number(tempo.value),true)}
+ collapseBeat();heart.focus()
 };
 tempo.oninput=()=>{
- taps=[];beatHint.textContent=hintDefault;showRate(Number(tempo.value))
+ taps=[];beatHint.textContent=hintDefault;beatOn=true;showRate(Number(tempo.value))
 };
 $('#tapBeat').onclick=()=>{
  const now=performance.now(),gap=now-taps[taps.length-1];
  if(gap<240)return;
  if(gap>2000)taps=[];
- taps.push(now);beatOrigin=now;
+ taps.push(now);
  if(taps.length<4){
   beatHint.textContent='再点 '+(4-taps.length)+' 下，星光就会跟上你的节奏。';
   return
@@ -173,7 +180,7 @@ $('#tapBeat').onclick=()=>{
  if(rate<40||rate>160){
   beatHint.textContent='节奏超出模拟范围，请在 40–160 BPM 内重新轻点四下。';return
  }
- showRate(rate,true);
+ beatOn=true;showRate(rate,true);
  beatHint.textContent='已跟上你的节奏。收起面板，看看星星和窗灯吧。'
 };
 document.addEventListener('pointerdown',e=>{
@@ -326,7 +333,7 @@ $('#help').onclick=()=>$('#guide').showModal();
 $('.closeGuide').onclick=()=>$('#guide').close();
 
 // Motion is measured locally in a small, mirrored luminance frame.
-const video=$('video'),cam=$('#cam'),tracker=$('#tracker'),state=$('#tracker span');
+const video=$('#tracker video'),cam=$('#cam'),tracker=$('#tracker'),state=$('#tracker span');
 let session=0,stream,interval;
 function stop(){
  session++;clearInterval(interval);
@@ -380,6 +387,213 @@ $('#start').onclick=async()=>{
 };
 window.addEventListener('pagehide',stop);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+
+// Contact camera pulse estimate for animation, not a medical measurement.
+// Retain only timestamps and channel means from the central region of each frame.
+const pulseDialog=$('#pulseDialog'), lens=$('#pulseVideo'), pulseInfo=$('#pulseInfo');
+const progress=$('#pulseProgress'), lightButton=$('#torch'), begin=$('#pulseStart');
+const cancelPulse=$('#pulseCancel'), sampleDuration=12;
+let capture=null;
+function frameMeans(data){
+ let r=0,g=0,b=0,covered=0;
+ const pixels=data.length/4;
+ for(let i=0;i<data.length;i+=4){
+  const red=data[i],green=data[i+1],blue=data[i+2];
+  r+=red;g+=green;b+=blue;
+  if(red>green*1.12&&red>blue*1.12&&red-green>10)covered++
+ }
+ if(r/pixels<42)return '光线偏暗。请移到明亮处，或使用补光。';
+ if(covered/pixels<.84)return '请用指腹轻盖镜头，让圆窗变成均匀的红色。';
+ const means=[r/pixels,g/pixels,b/pixels];
+ if(!means.some(v=>v>6&&v<252))return '画面明暗差异不足。请调整光线和手指位置。';
+ return means
+}
+// Weighted sinusoidal projection at the actual frame timestamps. Reject drift,
+// ambiguous peaks and rhythms that disagree between the two half windows.
+function spectralPeak(samples,channel){
+ const n=samples.length,start=samples[0].time,span=samples[n-1].time-start;
+ const signal=[],times=[];
+ let power=0,weight=0,largest=0,clipped=0;
+ for(const s of samples){
+  const t=s.time-start,raw=s.rgb[channel];
+  if(raw<=4||raw>=253)clipped++;
+  let count=0,total=0;
+  for(const neighbor of samples)if(Math.abs(neighbor.time-s.time)<.65){
+   count++;total+=neighbor.rgb[channel]
+  }
+  const value=raw-total/count;
+  const w=Math.sin(Math.PI*t/span)**2;
+  times.push(t);signal.push(value*w);
+  power+=value*value*w;weight+=w;largest=Math.max(largest,Math.abs(value))
+ }
+ const rms=Math.sqrt(power/weight);
+ if(clipped>n*.14||rms<.085||rms>12||largest>rms*7)return null;
+ const bins=[];
+ let best=0,peak=0;
+ for(let rate=32;rate<=176;rate++){
+  const k=rate*Math.PI/30;
+  let x=0,y=0;
+  for(let i=0;i<n;i++){
+   x+=signal[i]*Math.cos(times[i]*k);y+=signal[i]*Math.sin(times[i]*k)
+  }
+  const strength=2*(x*x+y*y)/(weight*power);
+  bins[rate]=strength;
+  if(strength>peak){best=rate;peak=strength}
+ }
+ if(best<40||best>160||peak<.43)return null;
+ for(let i=32;i<bins.length;i++){
+  if(Math.abs(i-best)>110/span&&bins[i]>peak*.72)return null
+ }
+ return {rate:best,score:peak}
+}
+function pulseRate(samples){
+ if(samples.length<120)return null;
+ const first=samples[0].time,last=samples[samples.length-1].time;
+ if(last-first<sampleDuration-.05)return null;
+ const half=(first+last)/2;
+ const parts=[samples.filter(s=>s.time<half),samples.filter(s=>s.time>=half)];
+ if(parts.some(p=>p.length<50))return null;
+ const estimates=[];
+ for(const channel of [1,0,2]){
+  const full=spectralPeak(samples,channel);
+  if(!full||full.score<.52)continue;
+  const halves=parts.map(p=>spectralPeak(p,channel));
+  if(halves.every(p=>p&&Math.abs(p.rate-full.rate)<=6))estimates.push(full)
+ }
+ estimates.sort((a,b)=>b.score-a.score);
+ if(!estimates.length||estimates.some(p=>Math.abs(p.rate-estimates[0].rate)>7))return null;
+ return estimates[0].rate
+}
+function resetWindow(job){
+ job.samples.length=0;progress.value=0;job.start=null
+}
+function closeCapture(){
+ const job=capture;capture=null;
+ if(job){
+  clearTimeout(job.timeout);clearInterval(job.timer);
+  if(job.frame!=null)lens.cancelVideoFrameCallback?.(job.frame);
+  job.stream?.getTracks().forEach(track=>{track.onended=null;track.stop()});
+  job.samples.length=0;
+  if(job.canvas)job.canvas.width=0
+ }
+ lens.srcObject=null;lens.hidden=true;progress.value=0;
+ lightButton.hidden=cancelPulse.hidden=true;
+ lightButton.disabled=false;lightButton.textContent='打开补光';
+ begin.hidden=false
+}
+function failCapture(message){
+ closeCapture();pulseInfo.textContent=message;begin.textContent='重新感应'
+}
+function completeCapture(rate){
+ closeCapture();pulseDialog.close();
+ beatOn=true;showRate(rate,true,true);
+ heart.focus();toast('镜头已关闭，星光正按约 '+rate+' BPM 的节奏闪烁。')
+}
+function sampleFrame(job,time){
+ if(capture!==job||job.adjusting||lens.readyState<2||!lens.videoWidth)return;
+ const {samples,context}=job;
+ const side=Math.min(lens.videoWidth,lens.videoHeight)*.6;
+ context.drawImage(lens,(lens.videoWidth-side)/2,(lens.videoHeight-side)/2,side,side,0,0,40,40);
+ const rgb=frameMeans(context.getImageData(0,0,40,40).data);
+ if(typeof rgb==='string'){resetWindow(job);pulseInfo.textContent=rgb;return}
+ const last=samples[samples.length-1];
+ if(last&&(time-last.time>.28||rgb.some((v,i)=>Math.abs(v-last.rgb[i])>16))){
+  resetWindow(job);pulseInfo.textContent='画面有变化。请放稳手机，保持手指不动。';return
+ }
+ if(job.start===null)job.start=time;
+ if(time-job.start<.85){pulseInfo.textContent='已看到指尖，正在等待光线稳定…';return}
+ if(last&&time-last.time<.025)return;
+ samples.push({time,rgb});
+ const elapsed=time-samples[0].time;
+ progress.value=Math.min(sampleDuration,elapsed);
+ pulseInfo.textContent='请保持不动，还需约 '+Math.max(1,Math.ceil(sampleDuration-elapsed))+' 秒';
+ if(elapsed<sampleDuration)return;
+ const rate=pulseRate(samples);
+ if(rate===null)failCapture('没有找到稳定的节奏。请换个亮些的位置再试，或改用模拟。');
+ else completeCapture(rate)
+}
+function captureFrames(job){
+ const read=time=>{
+  if(capture!==job)return;
+  try{sampleFrame(job,time)}
+  catch{failCapture('无法读取镜头画面。请使用手机浏览器重新打开网页。')}
+ };
+ if(typeof lens.requestVideoFrameCallback==='function'){
+  const frame=(now,meta)=>{
+   read(Number.isFinite(meta.mediaTime)?meta.mediaTime:now/1000);
+   if(capture===job)job.frame=lens.requestVideoFrameCallback(frame)
+  };
+  job.frame=lens.requestVideoFrameCallback(frame)
+ }else{
+  job.timer=setInterval(()=>read(lens.currentTime),32)
+ }
+}
+$('#sense').onclick=()=>{
+ collapseBeat();pulseInfo.textContent='采样后将关闭镜头，按估算的平均节奏点亮水晶球。';
+ begin.textContent='开启后置摄像头';pulseDialog.showModal()
+};
+begin.onclick=async()=>{
+ if(capture)return;
+ if(!navigator.mediaDevices?.getUserMedia){
+  pulseInfo.textContent='无法使用摄像头。请用手机浏览器打开 HTTPS 在线版，或改用模拟。';return
+ }
+ stop();clearBeat();
+ const job=capture={samples:[],start:null,torch:false};
+ begin.hidden=true;cancelPulse.hidden=false;
+ pulseInfo.textContent='请允许访问后置摄像头。';
+ job.timeout=setTimeout(()=>{if(capture===job)failCapture('等待超时，已取消感应。')},30000);
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{exact:'environment'},width:{ideal:320},height:{ideal:240},frameRate:{ideal:30}},audio:false});
+  if(capture!==job){stream.getTracks().forEach(t=>t.stop());return}
+  job.stream=stream;
+  const track=stream.getVideoTracks()[0];
+  if(!track||track.getSettings?.().facingMode==='user'){
+   failCapture('没有可用的后置镜头。请用手机打开，或改用模拟。');return
+  }
+  job.track=track;
+  track.onended=()=>{if(capture===job)failCapture('镜头已断开。可以重新感应。')};
+  clearTimeout(job.timeout);
+  job.timeout=setTimeout(()=>{if(capture===job)failCapture('未能连续采到稳定画面，镜头已关闭。请调整光线后重试。')},35000);
+  lens.hidden=false;lens.srcObject=stream;await lens.play();
+  if(capture!==job)return;
+  lightButton.hidden=!track.getCapabilities?.().torch;
+  pulseInfo.textContent='把指腹轻放在后置镜头上，直到圆窗变红。';
+  job.canvas=document.createElement('canvas');job.canvas.width=job.canvas.height=40;
+  job.context=job.canvas.getContext('2d',{willReadFrequently:true});
+  captureFrames(job)
+ }catch(e){
+  if(capture!==job)return;
+  failCapture(e.name==='NotAllowedError'?'摄像头权限未开启。请在浏览器中允许访问，或改用模拟。':
+   ['NotFoundError','OverconstrainedError'].includes(e.name)?'没有可用的后置镜头。请用手机打开，或改用模拟。':'相机未能启动。请检查镜头是否被占用，或改用模拟。')
+ }
+};
+lightButton.onclick=async()=>{
+ const job=capture;
+ if(!job?.track||job.adjusting)return;
+ job.adjusting=true;lightButton.disabled=true;resetWindow(job);
+ try{
+  await job.track.applyConstraints({advanced:[{torch:!job.torch}]});
+  if(capture!==job)return;
+  job.torch=!job.torch;lightButton.textContent=job.torch?'关闭补光':'打开补光'
+ }catch{
+  if(capture===job)lightButton.hidden=true
+ }finally{
+  if(capture===job){job.adjusting=false;lightButton.disabled=false}
+ }
+};
+cancelPulse.onclick=()=>{closeCapture();pulseDialog.close()};
+pulseDialog.addEventListener('close',closeCapture);
+pulseDialog.addEventListener('cancel',closeCapture);
+$('#useManual').onclick=()=>{
+ closeCapture();pulseDialog.close();beatOn=true;showRate(72,true);heart.onclick();tempo.focus()
+};
+function leavePulse(){
+ closeCapture();
+ if(pulseDialog.open)pulseDialog.close();
+ if(estimated)clearBeat()
+}
+window.addEventListener('pagehide',leavePulse);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)leavePulse()});
 
 const letter=$('#letter'),draft=$('#draft'),message=$('#message');
 const gift=JSON.parse($('#greeting').textContent);
