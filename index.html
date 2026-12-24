@@ -7,11 +7,10 @@
 <title>雪夜来信 · Merry Christmas</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ctext y='33' font-size='36' fill='%23efd392'%3E❄%3C/text%3E%3C/svg%3E">
 <style>
-@font-face{font-family:SnowLetter;src:url("pacifico-card.woff") format("woff");font-weight:400;font-display:swap}
-@font-face{font-family:SnowNote;src:url("kuaile-card.woff") format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:Letter;src:url("title.ttf") format("truetype");font-style:italic;font-display:swap}
 *{box-sizing:border-box}
-:root{color-scheme:dark;--cream:#fff1ce;--gold:#efce90;--note:SnowNote,system-ui,sans-serif;--script:SnowLetter,cursive;font-synthesis:none;--nav:clamp(20px,3.3vw,60px)}
-body{margin:0;background:#06131f;color:#f6f5ef;font:17px/1.6 var(--note)}
+:root{color-scheme:dark;--cream:#fff1ce;--gold:#efce90;--serif:"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif;--nav:clamp(20px,3.3vw,60px)}
+body{margin:0;background:#06131f;color:#f6f5ef;font:16px/1.5 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
 button{font:inherit;color:inherit}
 button{display:inline-flex;align-items:center;justify-content:center;gap:.6em;cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background-color .2s,box-shadow .2s,transform .2s}
 button:active{transform:scale(.96)}
@@ -38,7 +37,7 @@ header>*{pointer-events:auto}
 #heartPanel h2{font-size:19px;margin:0 0 14px}
 #heartPanel .close{top:10px;right:10px}
 #heartPanel label{display:flex;justify-content:space-between;align-items:center;line-height:1.6;font-size:14px}
-#heartPanel output{color:var(--navy);font-variant-numeric:tabular-nums;font-weight:400;font-size:16px}
+#heartPanel output{color:var(--navy);font-variant-numeric:tabular-nums;font-weight:600;font-size:16px}
 #tempo{width:100%;margin:3px 0 9px;height:28px;accent-color:var(--navy);cursor:pointer}
 #heartPanel .note{margin:0 0 13px}
 #heartPanel .buttons{display:flex;gap:10px}
@@ -57,12 +56,12 @@ header>*{pointer-events:auto}
 .pulseActions .glass{flex:1}
 #useManual{width:100%;color:var(--navy);font-size:14px;min-height:38px}
 @media(max-width:1180px) and (min-height:501px){#world .intro{margin-top:max(84px,10vh)}}
-@media(max-width:850px){#heartPanel{top:calc(max(18px,env(safe-area-inset-top)) + 49px)}#heart{font-size:14px;padding:0 10px}}
+@media(max-width:850px){#heartPanel{top:calc(max(18px,env(safe-area-inset-top)) + 49px)}#heart{font-size:13px;padding:0 10px}}
 @media(max-width:370px){#cam span{display:none}}
 @media(max-height:500px) and (orientation:landscape){#heartPanel{top:60px;max-height:calc(100dvh - 68px);overflow:auto}}
-#help{font:24px/1 var(--note)}
+#help{font:italic 24px/1 Georgia,serif}
 .intro{text-align:center;margin-top:clamp(36px,6.6vh,84px);pointer-events:none;z-index:1;text-shadow:0 2px 12px #02101e99}
-h1{font:400 clamp(42px,min(7.8vh,7.3vw),94px)/1.23 var(--script);letter-spacing:normal;white-space:nowrap;color:var(--cream);margin:0;display:flex;align-items:center;gap:.27em}
+h1{font:italic 400 clamp(48px,min(8.7vh,8vw),106px)/1 Letter,Georgia,serif;letter-spacing:-.025em;color:var(--cream);margin:0;display:flex;align-items:center;gap:.27em}
 h1 svg{width:1.05em;height:.51em;color:var(--gold);stroke:none;fill:currentColor}
 h1 svg:last-child{transform:scaleX(-1)}
 #stage{flex:1;min-height:0;position:relative;width:100%;container-type:size;display:grid;place-items:center}
@@ -101,7 +100,7 @@ dialog,#heartPanel{
  background:linear-gradient(160deg,#24466f,#132f54 68%,#0c2343);
  border:1px solid #0d2546;color:#fffdf5;border-radius:24px;
  box-shadow:inset 0 0 0 2px #163457,inset 0 0 0 3px #e2d1af85,0 2px 5px #132e552b;
- height:50px;padding:0 30px;font-weight:400;letter-spacing:.1em
+ height:50px;padding:0 30px;font-weight:600;letter-spacing:.1em
 }
 .primary:hover{background:#214571;box-shadow:inset 0 0 0 2px #214571,inset 0 0 0 3px #f5dfb6ab,0 3px 8px #132e553c}
 #meter{position:absolute;bottom:2%;background:#051424d6;padding:5px 14px;border-radius:20px;font-size:14px;font-variant-numeric:tabular-nums;z-index:4;pointer-events:none}
@@ -111,25 +110,25 @@ dialog[open]{animation:show .3s ease-out}
 dialog::backdrop{background:#000914ac;backdrop-filter:blur(8px)}
 .content{padding:32px}
 .close{position:absolute;top:15px;right:15px;width:38px;height:38px;border-radius:50%}
-h2{font:400 24px/1.35 var(--note);letter-spacing:.08em;color:var(--navy);margin:0 0 18px}
+h2{font:600 23px/1.35 var(--serif);letter-spacing:.08em;color:var(--navy);margin:0 0 18px}
 .tip{display:flex;gap:14px;align-items:flex-start;margin:18px 0;line-height:1.75}
 .tip svg{color:var(--muted);margin-top:4px}
-.note{font-size:15px;margin:12px 0 0}
+.note{font-size:14px;margin:12px 0 0}
 #fontLicense{display:block;width:fit-content;margin:14px auto 0;color:var(--muted);font-size:14px;text-underline-offset:.2em}
 #guide .primary{width:100%;height:46px;margin-top:10px}
 #letter{outline-offset:-11px}
 #letter .content{padding:clamp(28px,7vw,39px)}
-#letter h2{font:400 36px/1.4 var(--script);letter-spacing:normal;white-space:nowrap;color:var(--navy);text-align:center;margin:7px 0 24px}
+#letter h2{font:italic 38px Letter,serif;letter-spacing:-.03em;color:var(--navy);text-align:center;margin:7px 0 24px}
 #letter .note{text-align:center}
-#message,#draft{font:clamp(17px,4.9vw,20px)/1.85 var(--note);letter-spacing:.035em;white-space:pre-wrap;overflow-wrap:anywhere}
-#message{min-height:14.8em;margin:0 0 20px;user-select:text}
+#message,#draft{font:17px/2 var(--serif);letter-spacing:.04em;white-space:pre-wrap;overflow-wrap:anywhere}
+#message{min-height:16em;margin:0 0 20px;user-select:text}
 #message:after{content:'';display:inline-block;width:2px;background:var(--navy);height:1em;vertical-align:middle;animation:blink .7s infinite}
 #message.done:after{display:none}
 @keyframes blink{50%{opacity:0}}
 #letter .actions{border-top:1px solid var(--rule);padding-top:16px;gap:clamp(8px,2.5vw,14px)}
 #letter .actions button{min-height:44px;height:auto;padding:10px 4px;font-size:clamp(13px,4vw,15px);letter-spacing:.04em;white-space:nowrap;flex:1}
 #letter .actions .primary{flex:1.18}
-#draft{width:100%;display:block;resize:vertical;height:min(14.8em,38dvh);min-height:6em;margin-bottom:20px;padding:8px 12px;color:var(--ink);background:#ffffff40;border:1px solid #20395b55;border-radius:7px;caret-color:var(--navy)}
+#draft{width:100%;display:block;resize:vertical;height:min(16em,38dvh);min-height:6em;margin-bottom:20px;padding:8px 12px;color:var(--ink);background:#ffffff40;border:1px solid #20395b55;border-radius:7px;caret-color:var(--navy)}
 #draft::placeholder{color:#57677c}
 #restore{display:block;margin:12px auto 0;font-size:14px;color:var(--muted);text-decoration:underline;text-underline-offset:.2em}
 #preview:disabled{opacity:.55;cursor:default}
@@ -144,18 +143,18 @@ h2{font:400 24px/1.35 var(--note);letter-spacing:.08em;color:var(--navy);margin:
 #world:after{background:linear-gradient(#040f1e88,transparent 55%,#030e1b9c)}
 header{top:max(env(safe-area-inset-top),18px)}
 .intro{margin-top:max(80px,11vh)}
-h1{font-size:min(8.7vw,7.5vh)}
-.tools{gap:9px}.tools .glass{height:40px;min-width:40px}#cam{font-size:14px;padding:0 12px}
+h1{font-size:min(10vw,8vh)}
+.tools{gap:9px}.tools .glass{height:40px;min-width:40px}#cam{font-size:13px;padding:0 13px}
 #holder{width:min(117vw,94cqh)}
 .primary{height:50px;padding:0 25px}
-#tracker{top:64px;max-width:136px;font-size:13px}#tracker video{width:85px}
+#tracker{top:64px;max-width:136px;font-size:12px}#tracker video{width:85px}
 .content{padding:30px 24px}
-#letter h2{font-size:clamp(24px,8.3vw,36px)}
+#letter h2{font-size:clamp(26px,8.3vw,38px)}
 #pulseTitle{padding-right:24px;font-size:20px}
 }
 @media(max-height:650px) and (min-width:851px){.intro{margin-top:14px}h1{font-size:47px}}
 @media(max-height:500px) and (orientation:landscape){
-#world{min-height:320px;padding:0 0 0 42%;justify-content:center}header{top:14px;left:16px;right:16px}.intro{margin-top:0}h1{font-size:min(7.3vh,4.8vw)}
+#world{min-height:320px;padding:0 0 0 42%;justify-content:center}header{top:14px;left:16px;right:16px}.intro{margin-top:0}h1{font-size:min(8vh,5vw)}
 #stage{position:absolute;left:0;top:0;width:44%;height:100%}#holder{width:min(49vw,94cqh)}.primary{height:44px;padding:0 18px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
