@@ -628,11 +628,12 @@ async function dataURL(name){
  })
 }
 async function buildCard(){
-  const [page,script,license,night,globe,font,paper]=await Promise.all([
+  const [page,script,license,night,globe,latin,chinese,paper]=await Promise.all([
    ...['index.html','main.js','OFL.txt'].map(async s=>(await asset(s)).text()),
-   ...['night.png','globe.png','title.ttf','parchment.webp'].map(dataURL)
+   ...['night.png','globe.png','pacifico-card.woff','kuaile-card.woff','parchment.webp'].map(dataURL)
   ]);
-  return page.replaceAll('night.png',night).replaceAll('globe.png',globe).replace('title.ttf',font).replaceAll('parchment.webp',paper)
+  return page.replaceAll('night.png',night).replaceAll('globe.png',globe).replace('pacifico-card.woff',latin).replace('kuaile-card.woff',chinese).replaceAll('parchment.webp',paper)
+   .replace('href="OFL.txt"',()=> 'href="data:text/plain;charset=utf-8,'+encodeURIComponent(license)+'"')
    .replace('<script src="main.js"></script>',()=> '<!--'+license.replaceAll('--','—')+'-->\n<scr' + 'ipt id="offline-card">'+script.replaceAll('</script>','<\\/script>')+'</script>');
 }
 $('#download').onclick=async function(){

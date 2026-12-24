@@ -39,4 +39,8 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 请通过本地服务或在线 Demo 打开项目，让贺卡导出功能可以读取图片、字体和脚本。
 
-标题字体使用 Cormorant Garamond Italic，字体许可见 [OFL.txt](./OFL.txt)。
+## 字体与再分发
+
+中文正文和界面使用 [站酷快乐体（ZCOOL KuaiLe）](https://github.com/google/fonts/tree/main/ofl/zcoolkuaile)，英文圣诞标题使用 [Pacifico](https://github.com/google/fonts/tree/main/ofl/pacifico)。项目用 FontTools 将两款字体裁成 WOFF 子集，分别保存在 `kuaile-card.woff` 和 `pacifico-card.woff`。如需扩展文案，请检查新增字形是否在子集中。
+
+两款字体均采用 SIL Open Font License 1.1。可以商用并随软件或贺卡再分发。请保留 [OFL.txt](./OFL.txt) 中的版权声明与许可，字体本身不能单独售卖。导出的 HTML 已内嵌字体及许可，可在操作指南底部点击「字体许可」获取副本。此许可说明仅涵盖字体。
