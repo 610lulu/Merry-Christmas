@@ -599,19 +599,48 @@ window.addEventListener('pagehide',leavePulse);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)leavePulse()});
 
 const letter=$('#letter'),message=$('#message');
-const greeting='给我的好朋友：\n\n小熊替你抱住了一颗星星，\n小木屋也为你留着一盏灯。\n今晚你只管许愿，\n下雪的事，就交给我吧。\n\n圣诞快乐！';
-let typing;
+const draft=$('#draft'),preview=$('#preview'),write=$('#write');
+const original=JSON.parse($('#card-message').textContent)||'给我的好朋友：\n\n小熊替你抱住了一颗星星，\n小木屋也为你留着一盏灯。\n今晚你只管许愿，\n下雪的事，就交给我吧。\n\n圣诞快乐！';
+let typing,greeting=original;
 function finish(){
  clearInterval(typing);message.textContent=greeting;message.classList.add('done')
 }
-function read(){
- stop();$('#explain').textContent='';
- message.textContent='';message.classList.remove('done');letter.showModal();
- const chars=Array.from(greeting);let i=0;
- if(reduced)finish();else typing=setInterval(()=>{
-  message.textContent+=chars[i++];if(i===chars.length)finish()
- },Math.min(66,5200/chars.length))
+function showLetter(animate){
+ clearInterval(typing);
+ $('#explain').textContent='';
+ $('#editor').hidden=true;$('#reading').hidden=false;
+ write.textContent=greeting===original?'自己写一封':'继续修改';
+ $('#restore').hidden=greeting===original;
+ letter.scrollTop=0;
+ if(!animate||reduced)return finish();
+ message.textContent='';message.classList.remove('done');
+ const chars=Array.from(greeting),step=Math.ceil(chars.length/160);
+ let i=0;
+ typing=setInterval(()=>{
+  message.textContent+=chars.slice(i,i+step).join('');i+=step;
+  if(i>=chars.length)finish()
+ },Math.min(66,5200*step/chars.length))
 }
+function read(){
+ stop();showLetter(true);letter.showModal();letter.scrollTop=0
+}
+draft.oninput=()=>{preview.disabled=!draft.value.trim()};
+write.onclick=()=>{
+ finish();$('#explain').textContent='';
+ $('#reading').hidden=true;$('#editor').hidden=false;
+ draft.oninput();draft.focus()
+};
+$('#cancelWrite').onclick=()=>{
+ draft.value=greeting===original?'':greeting;
+ showLetter(false);write.focus()
+};
+preview.onclick=()=>{
+ if(!draft.value.trim())return;
+ greeting=draft.value;showLetter(false);write.focus({preventScroll:true})
+};
+$('#restore').onclick=()=>{
+ greeting=original;draft.value='';showLetter(false);write.focus({preventScroll:true})
+};
 message.onclick=finish;
 letter.onclose=finish;
 $('#keys').onclick=read;
@@ -640,7 +669,11 @@ $('#download').onclick=async function(){
  if(this.disabled)return;
  this.disabled=true;this.textContent='正在打包…';$('#explain').textContent='';
  try{
-  const html=offlineCard||await buildCard();
+  // Replace only the data slot, even when re-editing a downloaded card.
+  const data=JSON.stringify(greeting).replaceAll('<','\\u003c');
+  const shell=offlineCard||await buildCard();
+  const html=shell.replace(/(<script type="application\/json" id="card-message">)[^<]*(<\/script>)/,
+   (_,start,end)=>start+data+end);
   const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
   const a=document.createElement('a');a.href=url;a.download='雪夜来信.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
   $('#explain').textContent='贺卡已生成。把下载的 HTML 文件发给朋友，用浏览器打开即可。'

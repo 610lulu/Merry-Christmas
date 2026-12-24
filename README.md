@@ -16,8 +16,9 @@
 | 在夜空放烟花 | 快速向左或向右划过水晶球。也可以开启「隔空手势」，对着摄像头左右挥手。 |
 | 让星光跟着心跳亮起 | 点「心跳联动」→「指尖感应」，或用滑块和四次轻点模拟节奏。树顶的星星、小熊怀里的星星和窗灯会一起闪烁。 |
 | 读信、下载贺卡 | 点击打字机键盘打开来信，点信末的「下载互动贺卡」即可保存完整的 HTML 文件。 |
+| 自己写一封 | 点下载按钮左边的「自己写一封」，输入祝福后点「预览贺卡」。可以继续修改、恢复原信，或下载写好的互动贺卡。 |
 
-无需等文字显示完毕，随时下载都能保存完整祝福。把贺卡文件发给朋友，用浏览器打开就能读信、摇动水晶球和放烟花。
+自写的内容只在当前页面处理，刷新前请下载保存。无需等文字显示完毕，随时下载都能保存完整祝福。把贺卡文件发给朋友，用浏览器打开就能读信、摇动水晶球和放烟花。
 
 ## 手机指尖感应
 
@@ -41,6 +42,6 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 ## 字体与再分发
 
-中文正文和界面使用 [站酷快乐体（ZCOOL KuaiLe）](https://github.com/google/fonts/tree/main/ofl/zcoolkuaile)，英文圣诞标题使用 [Pacifico](https://github.com/google/fonts/tree/main/ofl/pacifico)。项目用 FontTools 将两款字体裁成 WOFF 子集，分别保存在 `kuaile-card.woff` 和 `pacifico-card.woff`。如需扩展文案，请检查新增字形是否在子集中。
+中文正文和界面使用 [站酷快乐体（ZCOOL KuaiLe）](https://github.com/google/fonts/tree/main/ofl/zcoolkuaile)，英文圣诞标题使用 [Pacifico](https://github.com/google/fonts/tree/main/ofl/pacifico)。`kuaile-card.woff` 保留了原版站酷快乐体的完整字库，方便自写祝福。字库未收录的字符会使用系统字体。`pacifico-card.woff` 仅保留英文标题用到的字符。
 
 两款字体均采用 SIL Open Font License 1.1。可以商用并随软件或贺卡再分发。请保留 [OFL.txt](./OFL.txt) 中的版权声明与许可，字体本身不能单独售卖。导出的 HTML 已内嵌字体及许可，可在操作指南底部点击「字体许可」获取副本。此许可说明仅涵盖字体。

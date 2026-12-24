@@ -93,7 +93,7 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
-ZCOOL KuaiLe · Snow Letter web subset
+ZCOOL KuaiLe · Snow Letter web font
 Copyright 2018 The ZCOOL KuaiLe Project Authors (https://github.com/googlefonts/zcool-kuaile)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

@@ -38,8 +38,8 @@ header>*{pointer-events:auto}
 #heartPanel h2{font-size:19px;margin:0 0 14px}
 #heartPanel .close{top:10px;right:10px}
 #heartPanel label{display:flex;justify-content:space-between;align-items:center;line-height:1.6;font-size:14px}
-#heartPanel output{color:var(--pine);font-variant-numeric:tabular-nums;font-weight:400;font-size:16px}
-#tempo{width:100%;margin:3px 0 9px;height:28px;accent-color:var(--pine);cursor:pointer}
+#heartPanel output{color:var(--navy);font-variant-numeric:tabular-nums;font-weight:400;font-size:16px}
+#tempo{width:100%;margin:3px 0 9px;height:28px;accent-color:var(--navy);cursor:pointer}
 #heartPanel .note{margin:0 0 13px}
 #heartPanel .buttons{display:flex;gap:10px}
 #heartPanel .glass{height:40px;flex:1}
@@ -50,12 +50,12 @@ header>*{pointer-events:auto}
 .pulseWindow{margin:18px auto 14px;position:relative;width:80px;height:80px;border-radius:50%;overflow:hidden;display:grid;place-items:center;border:1px solid #f6d395b8;background:#321f2b;box-shadow:0 0 22px #ffb36a22}
 .pulseWindow svg{height:34px;width:34px;color:#fdbca9;fill:#c36056}
 #pulseVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#pulseProgress{display:block;width:100%;height:8px;accent-color:var(--pine)}
-#pulseInfo{text-align:center;font-size:15px;color:var(--pine);margin:12px 0}
+#pulseProgress{display:block;width:100%;height:8px;accent-color:var(--navy)}
+#pulseInfo{text-align:center;font-size:15px;color:var(--navy);margin:12px 0}
 .pulseActions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .pulseActions .primary{width:100%;height:46px;font-size:16px}
 .pulseActions .glass{flex:1}
-#useManual{width:100%;color:var(--pine);font-size:14px;min-height:38px}
+#useManual{width:100%;color:var(--navy);font-size:14px;min-height:38px}
 @media(max-width:1180px) and (min-height:501px){#world .intro{margin-top:max(84px,10vh)}}
 @media(max-width:850px){#heartPanel{top:calc(max(18px,env(safe-area-inset-top)) + 49px)}#heart{font-size:14px;padding:0 10px}}
 @media(max-width:370px){#cam span{display:none}}
@@ -77,32 +77,33 @@ h1 svg:last-child{transform:scaleX(-1)}
 #keys{position:absolute;left:23%;width:53%;height:15%;top:70.7%;pointer-events:auto;border-radius:18%;cursor:pointer}
 #keys:hover{background:radial-gradient(ellipse,#ffdc8740,transparent 75%)}
 #keys:active{background:radial-gradient(ellipse,#ffe6ad7d,transparent)}
-/* Keep the night scene dark and the paper surfaces warm, including exported cards. */
+/* Use the luminance of the original paper for the grain and worn edges. */
 dialog,#heartPanel{
  color-scheme:light;
- --ink:#3e291b;--pine:#173f34;--sepia:#654125;--rule:#97632c80;
+ --ink:#26354a;--navy:#142f55;--muted:#49586b;--rule:#9d896878;
  color:var(--ink);
- background-color:#fae8c2;background-size:100% 100%;background-position:center;background-repeat:no-repeat;
- background-image:radial-gradient(ellipse at center,#fffdf341,#fff7e326 65%,#ae682609),url("parchment.webp");
- border:1px solid #b88149;border-radius:6px 9px 5px 8px;
+ background-color:#fffcf5;background-size:100% 100%;background-position:center;background-repeat:no-repeat;
+ background-image:radial-gradient(ellipse at center,#fffefb85,#fffefa6b 68%,#fffdf54d),url("parchment.webp");
+ background-blend-mode:normal,luminosity;
+ border:1px solid #b8a88c;border-radius:6px 9px 5px 8px;
  outline:1px solid var(--rule);outline-offset:-8px;
- box-shadow:inset 0 0 0 2px #ffefba60,inset 0 0 15px #96511742,0 4px 12px #0003,0 20px 60px #01050b80;
- scrollbar-color:#a77946 #f2deb7
+ box-shadow:inset 0 0 0 2px #ffffff70,inset 0 0 14px #9f805020,0 4px 12px #0003,0 20px 60px #01050b80;
+ scrollbar-color:#778699 #f3f1e9
 }
-:is(dialog,#heartPanel) :focus-visible{outline:2px solid var(--pine);outline-offset:3px}
-:is(dialog,#heartPanel) .glass{backdrop-filter:none;background:#fffae528;border:1px solid #80532eaa;color:var(--ink)}
-:is(dialog,#heartPanel) .glass:hover{background:#ac712124;border-color:var(--sepia)}
-:is(dialog,#heartPanel) .glass:active{background:#ac71213b}
-:is(dialog,#heartPanel) .note{color:var(--sepia);line-height:1.65}
-:is(dialog,#heartPanel) .close{color:#4b301e;opacity:1}
-:is(dialog,#heartPanel) .close:hover{background:#9b672026}
+:is(dialog,#heartPanel) :focus-visible{outline:2px solid var(--navy);outline-offset:3px}
+:is(dialog,#heartPanel) .glass{backdrop-filter:none;background:#ffffff38;border:1px solid #223f668f;color:var(--navy)}
+:is(dialog,#heartPanel) .glass:hover{background:#244b7310;border-color:var(--navy)}
+:is(dialog,#heartPanel) .glass:active{background:#244b7321}
+:is(dialog,#heartPanel) .note{color:var(--muted);line-height:1.65}
+:is(dialog,#heartPanel) .close{color:var(--navy);opacity:1}
+:is(dialog,#heartPanel) .close:hover{background:#244b7315}
 .primary{
- background:linear-gradient(160deg,#295644,#163d32 68%,#123327);
- border:1px solid #163a30;color:#fff2ce;border-radius:24px;
- box-shadow:inset 0 0 0 2px #204538,inset 0 0 0 3px #ebc88480,0 2px 5px #81502338
+ background:linear-gradient(160deg,#24466f,#132f54 68%,#0c2343);
+ border:1px solid #0d2546;color:#fffdf5;border-radius:24px;
+ box-shadow:inset 0 0 0 2px #163457,inset 0 0 0 3px #e2d1af85,0 2px 5px #132e552b;
+ height:50px;padding:0 30px;font-weight:400;letter-spacing:.1em
 }
-.primary{height:50px;padding:0 30px;font-weight:400;letter-spacing:.1em}
-.primary:hover{background:#2b5946;box-shadow:inset 0 0 0 2px #315944,inset 0 0 0 3px #ffdc9fa1,0 3px 8px #71471d40}
+.primary:hover{background:#214571;box-shadow:inset 0 0 0 2px #214571,inset 0 0 0 3px #f5dfb6ab,0 3px 8px #132e553c}
 #meter{position:absolute;bottom:2%;background:#051424d6;padding:5px 14px;border-radius:20px;font-size:14px;font-variant-numeric:tabular-nums;z-index:4;pointer-events:none}
 dialog{padding:0;max-width:min(440px,calc(100vw - 32px));width:100%;max-height:88dvh}
 dialog[open]{animation:show .3s ease-out}
@@ -110,23 +111,28 @@ dialog[open]{animation:show .3s ease-out}
 dialog::backdrop{background:#000914ac;backdrop-filter:blur(8px)}
 .content{padding:32px}
 .close{position:absolute;top:15px;right:15px;width:38px;height:38px;border-radius:50%}
-h2{font:400 24px/1.35 var(--note);letter-spacing:.08em;color:var(--pine);margin:0 0 18px}
+h2{font:400 24px/1.35 var(--note);letter-spacing:.08em;color:var(--navy);margin:0 0 18px}
 .tip{display:flex;gap:14px;align-items:flex-start;margin:18px 0;line-height:1.75}
-.tip svg{color:var(--sepia);margin-top:4px}
+.tip svg{color:var(--muted);margin-top:4px}
 .note{font-size:15px;margin:12px 0 0}
-#fontLicense{display:block;width:fit-content;margin:14px auto 0;color:var(--sepia);font-size:14px;text-underline-offset:.2em}
+#fontLicense{display:block;width:fit-content;margin:14px auto 0;color:var(--muted);font-size:14px;text-underline-offset:.2em}
 #guide .primary{width:100%;height:46px;margin-top:10px}
 #letter{outline-offset:-11px}
 #letter .content{padding:clamp(28px,7vw,39px)}
-#letter h2{font:400 36px/1.4 var(--script);letter-spacing:normal;white-space:nowrap;color:var(--pine);text-align:center;margin:7px 0 24px}
+#letter h2{font:400 36px/1.4 var(--script);letter-spacing:normal;white-space:nowrap;color:var(--navy);text-align:center;margin:7px 0 24px}
 #letter .note{text-align:center}
-#message{font:clamp(17px,4.9vw,20px)/1.85 var(--note);letter-spacing:.035em;white-space:pre-wrap;overflow-wrap:anywhere}
+#message,#draft{font:clamp(17px,4.9vw,20px)/1.85 var(--note);letter-spacing:.035em;white-space:pre-wrap;overflow-wrap:anywhere}
 #message{min-height:14.8em;margin:0 0 20px;user-select:text}
-#message:after{content:'';display:inline-block;width:2px;background:#ab763d;height:1em;vertical-align:middle;animation:blink .7s infinite}
+#message:after{content:'';display:inline-block;width:2px;background:var(--navy);height:1em;vertical-align:middle;animation:blink .7s infinite}
 #message.done:after{display:none}
 @keyframes blink{50%{opacity:0}}
-#letter .actions{border-top:1px solid var(--rule);padding-top:16px}
-#download{min-height:44px;height:auto;padding:10px 24px;font-size:15px;letter-spacing:.08em}
+#letter .actions{border-top:1px solid var(--rule);padding-top:16px;gap:clamp(8px,2.5vw,14px)}
+#letter .actions button{min-height:44px;height:auto;padding:10px 4px;font-size:clamp(13px,4vw,15px);letter-spacing:.04em;white-space:nowrap;flex:1}
+#letter .actions .primary{flex:1.18}
+#draft{width:100%;display:block;resize:vertical;height:min(14.8em,38dvh);min-height:6em;margin-bottom:20px;padding:8px 12px;color:var(--ink);background:#ffffff40;border:1px solid #20395b55;border-radius:7px;caret-color:var(--navy)}
+#draft::placeholder{color:#57677c}
+#restore{display:block;margin:12px auto 0;font-size:14px;color:var(--muted);text-decoration:underline;text-underline-offset:.2em}
+#preview:disabled{opacity:.55;cursor:default}
 #download:disabled{cursor:wait;opacity:.8}
 #explain:empty{display:none}
 #tracker{position:absolute;top:86px;right:var(--nav);background:#071b2fda;padding:10px;border:1px solid #f3d49a55;border-radius:16px;z-index:4;max-width:180px;text-align:center;font-size:14px}
@@ -205,7 +211,7 @@ h1{font-size:min(8.7vw,7.5vh)}
 <div class="tip"><svg><use href="#reset"/></svg>用鼠标滚轮缩放，双击水晶球即可复位。</div>
 <div class="tip"><svg><use href="#wave"/></svg>开启「隔空手势」，向左或向右挥手，烟花就会在同侧升起。不用摄像头时，快速横划水晶球也能放烟花。</div>
 <div class="tip"><svg><use href="#love"/></svg>点「心跳联动」里的「指尖感应」，用手机后置镜头估算节奏。也可以模拟心跳。再次点爱心可停止联动。</div>
-<div class="tip"><svg><use href="#mail"/></svg>点打字机的按键读信，在信末点「下载互动贺卡」即可保存。</div>
+<div class="tip"><svg><use href="#mail"/></svg>点打字机读信。可以直接下载互动贺卡，也可以自己写一封，预览后再下载。</div>
 <button class="primary closeGuide">知道了</button>
 <a id="fontLicense" href="OFL.txt" download="OFL.txt">字体许可</a>
 </div></dialog>
@@ -237,10 +243,24 @@ h1{font-size:min(8.7vw,7.5vh)}
 <dialog id="letter" aria-label="圣诞来信"><div class="content">
 <button class="close" aria-label="收起信件"><svg><use href="#x"/></svg></button>
 <h2>Merry Christmas</h2>
+<div id="reading">
 <div id="message"></div>
-<div class="actions"><button class="primary" id="download">下载互动贺卡</button></div>
+<div class="actions">
+<button class="glass" id="write">自己写一封</button>
+<button class="primary" id="download">下载互动贺卡</button>
+</div>
+<button id="restore" hidden>恢复原信</button>
+</div>
+<div id="editor" hidden>
+<textarea id="draft" aria-label="写下你的圣诞祝福" placeholder="把想说的话写在这里吧…" autocomplete="off" spellcheck="false"></textarea>
+<div class="actions">
+<button class="glass" id="cancelWrite">取消</button>
+<button class="primary" id="preview" disabled>预览贺卡</button>
+</div>
+</div>
 <p class="note" id="explain" role="status"></p>
 </div></dialog>
+<script type="application/json" id="card-message">null</script>
 <script src="main.js"></script>
 </body>
 </html>
