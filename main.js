@@ -1,4 +1,7 @@
 'use strict';
+// Keep the untouched offline card for re-download, before any input or camera use.
+const offlineCard=document.currentScript?.id==='offline-card'
+ ? '<!doctype html>\n'+document.documentElement.outerHTML : null;
 const $=s=>document.querySelector(s);
 const ball=$('#ball'), holder=$('#holder'), meter=$('#meter');
 const ctx=$('#snow').getContext('2d'), sky=$('#flakes'), stars=sky.getContext('2d');
@@ -595,16 +598,14 @@ function leavePulse(){
 window.addEventListener('pagehide',leavePulse);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)leavePulse()});
 
-const letter=$('#letter'),draft=$('#draft'),message=$('#message');
-const gift=JSON.parse($('#greeting').textContent);
-const greeting=gift||'给我的好朋友：\n\n小熊替你抱住了一颗星星，\n小木屋也为你留着一盏灯。\n今晚你只管许愿，\n下雪的事，就交给我吧。\n\n圣诞快乐！';
+const letter=$('#letter'),message=$('#message');
+const greeting='给我的好朋友：\n\n小熊替你抱住了一颗星星，\n小木屋也为你留着一盏灯。\n今晚你只管许愿，\n下雪的事，就交给我吧。\n\n圣诞快乐！';
 let typing;
 function finish(){
  clearInterval(typing);message.textContent=greeting;message.classList.add('done')
 }
 function read(){
- stop();$('#editor').hidden=true;$('#display').hidden=false;
- $('#write').hidden=!!gift;
+ stop();$('#explain').textContent='';
  message.textContent='';message.classList.remove('done');letter.showModal();
  const chars=Array.from(greeting);let i=0;
  if(reduced)finish();else typing=setInterval(()=>{
@@ -614,13 +615,6 @@ function read(){
 message.onclick=finish;
 letter.onclose=finish;
 $('#keys').onclick=read;
-$('.seal').onclick=()=>letter.close();
-$('#write').onclick=()=>{
- finish();$('#display').hidden=true;$('#editor').hidden=false;
- if(!draft.value)draft.value=greeting;
- draft.focus();draft.select()
-};
-$('#back').onclick=()=>{$('#editor').hidden=true;$('#display').hidden=false};
 // Build a self-contained copy without uploading the greeting or using an external service.
 async function asset(name){
  const response=await fetch(name);
@@ -633,18 +627,19 @@ async function dataURL(name){
   const fr=new FileReader();fr.onload=()=>resolve(fr.result);fr.onerror=reject;fr.readAsDataURL(blob)
  })
 }
-$('#download').onclick=async function(){
- const text=draft.value.trim();
- if(!text){$('#explain').textContent='先写一句祝福吧。';draft.focus();return}
- this.disabled=true;this.textContent='正在打包…';
- try{
+async function buildCard(){
   const [page,script,license,night,globe,font,paper]=await Promise.all([
    ...['index.html','main.js','OFL.txt'].map(async s=>(await asset(s)).text()),
    ...['night.png','globe.png','title.ttf','parchment.webp'].map(dataURL)
   ]);
-  const html=page.replaceAll('night.png',night).replaceAll('globe.png',globe).replace('title.ttf',font).replaceAll('parchment.webp',paper)
-   .replace('application/json">null',()=> 'application/json">'+JSON.stringify(text).replaceAll('<','\\u003c'))
-   .replace('<script src="main.js"></script>',()=>'<script>'+script.replaceAll('</script>','<\\/script>')+'</script>\n<!--'+license.replaceAll('--','—')+'-->');
+  return page.replaceAll('night.png',night).replaceAll('globe.png',globe).replace('title.ttf',font).replaceAll('parchment.webp',paper)
+   .replace('<script src="main.js"></script>',()=> '<!--'+license.replaceAll('--','—')+'-->\n<scr' + 'ipt id="offline-card">'+script.replaceAll('</script>','<\\/script>')+'</script>');
+}
+$('#download').onclick=async function(){
+ if(this.disabled)return;
+ this.disabled=true;this.textContent='正在打包…';$('#explain').textContent='';
+ try{
+  const html=offlineCard||await buildCard();
   const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
   const a=document.createElement('a');a.href=url;a.download='雪夜来信.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
   $('#explain').textContent='贺卡已生成。把下载的 HTML 文件发给朋友，用浏览器打开即可。'
